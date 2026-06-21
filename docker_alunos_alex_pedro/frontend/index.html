@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cadastro de Alunos - Docker</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 40px; background: #f4f4f9; color: #333; }
+    .container { max-width: 680px; margin: auto; background: #fff; padding: 24px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+    h1, h2 { color: #0056b3; }
+    form { display: flex; flex-direction: column; gap: 10px; margin-bottom: 22px; }
+    input, button { padding: 12px; font-size: 16px; border: 1px solid #ccc; border-radius: 6px; }
+    button { background: #28a745; color: white; cursor: pointer; border: none; font-weight: bold; }
+    button:hover { background: #218838; }
+    ul { list-style: none; padding: 0; }
+    li { background: #eef2f7; margin: 8px 0; padding: 12px; border-radius: 6px; display: flex; justify-content: space-between; gap: 10px; }
+    .erro { color: #b00020; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Cadastro de Alunos / Usuários</h1>
+    <form id="userForm">
+      <input type="text" id="nome" placeholder="Nome Completo" required />
+      <input type="text" id="matricula" placeholder="Matrícula" required />
+      <button type="submit">Cadastrar Usuário</button>
+    </form>
+
+    <h2>Usuários Cadastrados</h2>
+    <p id="mensagem"></p>
+    <ul id="userList"></ul>
+  </div>
+
+  <script>
+    const form = document.getElementById('userForm');
+    const userList = document.getElementById('userList');
+    const mensagem = document.getElementById('mensagem');
+
+    async function fetchUsers() {
+      userList.innerHTML = '';
+      mensagem.textContent = '';
+      try {
+        const res = await fetch('/api/users');
+        const data = await res.json();
+        data.forEach(user => {
+          const li = document.createElement('li');
+          li.innerHTML = `<span><strong>${user.nome}</strong> - Matrícula: ${user.matricula}</span><span>#${user.id}</span>`;
+          userList.appendChild(li);
+        });
+      } catch (err) {
+        mensagem.textContent = 'Erro ao buscar usuários.';
+        mensagem.className = 'erro';
+        console.error(err);
+      }
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const nome = document.getElementById('nome').value;
+      const matricula = document.getElementById('matricula').value;
+
+      try {
+        const res = await fetch('/api/users', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ nome, matricula })
+        });
+        if (res.ok) {
+          form.reset();
+          fetchUsers();
+        } else {
+          mensagem.textContent = 'Erro ao cadastrar usuário.';
+          mensagem.className = 'erro';
+        }
+      } catch (err) {
+        mensagem.textContent = 'Erro ao salvar usuário.';
+        mensagem.className = 'erro';
+        console.error(err);
+      }
+    });
+
+    fetchUsers();
+  </script>
+</body>
+</html>

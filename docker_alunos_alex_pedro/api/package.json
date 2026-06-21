@@ -1,0 +1,8 @@
+{
+  "name": "api-alunos-docker",
+  "version": "1.0.0",
+  "description": "API Node.js para cadastro e listagem de alunos usando MySQL em Docker",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "dependencies": { "express": "^4.18.3", "mysql2": "^3.9.2" }
+}
